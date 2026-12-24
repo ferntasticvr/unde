@@ -13,6 +13,14 @@ class Sprite2D : Node2D {
     override void ready() { tex = LoadTexture(texPath.toStringz); }
 
     override void render() {
-        DrawTextureV(tex, globalPos, Colors.WHITE);
+        auto pos = globalPos;
+        auto s = globalScale;
+        float w = tex.width * s.x, h = tex.height * s.y;
+
+        DrawTexturePro(tex,
+            Rectangle(0,0,tex.width,tex.height),
+            Rectangle(pos.x,pos.y,w,h),
+            Vector2(w/2,h/2), // center
+            globalRot, Colors.WHITE);
     }
 }
