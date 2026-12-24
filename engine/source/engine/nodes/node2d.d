@@ -1,7 +1,6 @@
 module engine.nodes.node2d;
-
-import raylib : Vector2;
-import engine.nodes.node;
+ import raylib : Vector2;
+ import engine.nodes.node;
 
 class Node2D : Node {
     Vector2 pos = Vector2(0,0);
