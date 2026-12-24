@@ -1,0 +1,17 @@
+.dub
+docs.json
+__dummy.html
+docs/
+/game
+game.so
+game.dylib
+game.dll
+libgame.a
+game.a
+game.lib
+game-test-*
+*.exe
+*.pdb
+*.o
+*.obj
+*.lst

@@ -1,0 +1,1 @@
+{"libs" : ["raylib"], "lflags-posix" : ["-L."], "lflags-osx" : ["-rpath", "@executable_path/"], "lflags-linux" : ["-rpath=$$ORIGIN"], "description" : "2D game engine", "name" : "unde", "dependencies" : {"raylib-d" : "~>6.2.0"}, "authors" : ["ferntastic"], "copyright" : "Public domain / unlicense", "license" : "Unlicense"}

@@ -1,0 +1,7 @@
+{
+	"fileVersion": 1,
+	"versions": {
+		"raylib-d": "6.2.0",
+		"unde": {"path":"../engine"}
+	}
+}

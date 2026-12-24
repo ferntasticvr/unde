@@ -1,0 +1,7 @@
+{
+	"description": "Basic Unde game template",
+	"name": "game",
+	"dependencies": {
+		"unde":{"path": "../engine"}
+	}
+}

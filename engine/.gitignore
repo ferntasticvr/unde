@@ -1,0 +1,17 @@
+.dub
+docs.json
+__dummy.html
+docs/
+/unde
+unde.so
+unde.dylib
+unde.dll
+libunde.a
+unde.a
+unde.lib
+unde-test-*
+*.exe
+*.pdb
+*.o
+*.obj
+*.lst
