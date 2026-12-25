@@ -1,6 +1,5 @@
 import std.stdio;
 import engine;
-import raylib : Vector2;
 
 // Testing / a template, so delete this and make your own
 // but keep the root node and run() :D
