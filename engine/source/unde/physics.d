@@ -3,7 +3,7 @@ module unde.physics;
 import raylib : Rectangle;
 import unde.nodes;
 import std.math : sqrt;
-import std.algorithm : clamp;
+import std.algorithm : clamp, min, max;
 
 private RectCollider rectColliderOf(Node node) {
     foreach (child; node.children)
@@ -47,6 +47,29 @@ void circleCollisionPhysics(Body2D b, CircleCollider c, Rectangle s) {
     if (normalY < -0.5) b.onFloor = true;
 }
 
+void rectCollisionPhysics(Body2D b, RectCollider c, Rectangle s) {
+    auto r = c.rect;
+
+    float overlapX = min(r.x + r.width, s.x + s.width) - max(r.x, s.x);
+    float overlapY = min(r.y + r.height, s.y + s.height) - max(r.y, s.y);
+
+    if (overlapX <= 0 || overlapY <= 0) return;
+
+    if (overlapX < overlapY) {
+        float dir = r.x + r.width / 2 < s.x + s.width / 2 ? -1 : 1;
+        b.pos.x += dir * overlapX;
+
+        if (b.velocity.x * dir < 0) b.velocity.x = 0; // we are heading *toward* the wall, so stop that
+    } else {
+        float dir = r.y + r.height / 2 < s.y + s.height / 2 ? -1 : 1;
+        b.pos.y += dir * overlapY;
+
+        if (b.velocity.y * dir < 0) b.velocity.y = 0; // we are heading *toward* the wall, so stop that
+
+        if (dir < 0) b.onFloor = true;
+    }
+}
+
 void physicsStep(Node root, float delta, float gravity) {
     Body2D[] bodies;
     StaticBody2D[] statics;
@@ -56,16 +79,23 @@ void physicsStep(Node root, float delta, float gravity) {
     foreach (body; bodies) {
         body.onFloor = false;
 
-        if (auto circle = circleColliderOf(body)) {
-            body.velocity.y += gravity * delta;
-            body.pos.x += body.velocity.x * delta;
-            body.pos.y += body.velocity.y * delta;
+        body.velocity.y += gravity * delta;
+        body.pos.x += body.velocity.x * delta;
+        body.pos.y += body.velocity.y * delta;
 
+        if (auto circle = circleColliderOf(body)) {
             foreach (staticBody; statics) {
                 if (auto s = rectColliderOf(staticBody))
                     circleCollisionPhysics(body, circle, s.rect);
             }
             continue;
+        }
+
+        if (auto rect = rectColliderOf(body)) {
+            foreach (staticBody; statics) {
+                if (auto s = rectColliderOf(staticBody))
+                    rectCollisionPhysics(body, rect, s.rect);
+            }
         }
     }
 }

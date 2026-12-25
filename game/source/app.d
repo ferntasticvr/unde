@@ -6,11 +6,11 @@ import unde;
 // but keep the root node and run() :D
 
 /// temp for testing
-class Ball : Body2D {
-	this(Vector2 pos, float radius, Color color) {
+class Box : Body2D {
+	this(Vector2 pos, Vector2 size, Color color) {
 		this.pos = pos;
-		adopt(new CircleCollider(radius));
-		adopt(new ColorCircle(radius, color));
+		adopt(new RectCollider(size));
+		adopt(new ColorRect(size, color));
 	}
 
 	override void tick(float delta) {
@@ -31,10 +31,10 @@ StaticBody2D wall(float x, float y, float w, float h) {
 }
 
 void main() {
-	GameConfig conf = {width:1280,height:720};
+	GameConfig conf = { width:1280, height:720, windowTitle:"Unde Template" };
 
 	auto root = new Node;
-	root.adopt(new Ball(Vector2(640,64), 32, Colors.BLUE));
+	root.adopt(new Box(Vector2(640,64), Vector2(64,64), Colors.BLUE));
 	root.adopt(wall(640, 710, 1280, 20));
 	root.adopt(wall(640, 10, 1280, 20));
 	root.adopt(wall(10, 360, 20, 720));
