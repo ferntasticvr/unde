@@ -26,8 +26,8 @@ void circleCollisionPhysics(Body2D b, CircleCollider c, Rectangle s) {
     auto center = c.globalPos;
     float radius = c.radius * c.globalScale.x;
 
-    float offX = center.x - clamp(center.x, s.x, s.x * s.width);
-    float offY = center.y - clamp(center.y, s.y, s.y * s.height);
+    float offX = center.x - clamp(center.x, s.x, s.x + s.width);
+    float offY = center.y - clamp(center.y, s.y, s.y + s.height);
     float dist = sqrt(offX * offX + offY * offY);
 
     if (dist >= radius) return;
