@@ -2,11 +2,13 @@ module unde.app;
 
 import raylib;
 import unde.nodes.node;
+import unde.config;
+import std.string;
 
-void run(Node root) { // TODO: Provide a config in some way shape or form so that like window size can be changed etc
-    InitWindow(800,600,"game");
+void run(Node root, GameConfig c = GameConfig.init) {
+    InitWindow(c.width,c.height,c.windowTitle.toStringz);
     scope(exit) CloseWindow();
-    SetTargetFPS(60);
+    SetTargetFPS(c.fps);
 
     while(!WindowShouldClose()) {
         root.tickRecurse(GetFrameTime());
