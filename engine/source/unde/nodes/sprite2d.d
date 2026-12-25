@@ -1,5 +1,5 @@
-module engine.nodes.sprite2d;
- import engine.nodes.node2d;
+module unde.nodes.sprite2d;
+ import unde.nodes.node2d;
  import raylib;
  import std.string;
 

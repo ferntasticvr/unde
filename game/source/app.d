@@ -1,8 +1,16 @@
 import std.stdio;
-import engine;
+import unde;
 
 // Testing / a template, so delete this and make your own
 // but keep the root node and run() :D
+
+class InputDetector : Node {
+	override void tick(float delta) {
+		if (Input.isPressed(Mouse.MOUSE_BUTTON_LEFT)) {
+			writeln("Hi!");
+		}
+	}
+}
 
 class SpinningSprite2D : Sprite2D {
 	this(string path) { super(path); }
@@ -20,8 +28,12 @@ void main() {
 	small.pos = Vector2(2000,0);
 	small.scale = Vector2(0.5,0.5);
 
+	auto inputDetector = new InputDetector;
+
 	big.adopt(small);
 	root.adopt(big);
+
+	root.adopt(inputDetector);
 
 	run(root);
 }
