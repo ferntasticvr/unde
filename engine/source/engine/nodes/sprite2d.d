@@ -4,7 +4,6 @@ module engine.nodes.sprite2d;
  import std.string;
 
 class Sprite2D : Node2D {
-    // TODO: Scaling, etc
     private string texPath;
     private Texture2D tex;
 
