@@ -1,6 +1,6 @@
 # Unde
 
-A very small, "hackable" 2D game engine, built with `raylib-d` (D bindings for `raylib`).
+A very small (~350 semis), "hackable" 2D game engine, built with `raylib-d` (D bindings for `raylib`).
 
 ![Screenshot of the default Unde template](_docs/screenshot.png)
 
