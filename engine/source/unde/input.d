@@ -44,4 +44,7 @@ struct Input {
 
     static bool isPressed(Key key) { return IsKeyPressed(key); }
     static bool isPressed(Mouse button) { return IsMouseButtonPressed(button); } 
+
+    
+    static Vector2 mousePos() { return GetMousePosition(); }
 }

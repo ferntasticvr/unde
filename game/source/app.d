@@ -5,9 +5,12 @@ import unde;
 // but keep the root node and run() :D
 
 class InputDetector : Node {
+	private Collider target;
+	this(Collider target) { this.target = target; }
+
 	override void tick(float delta) {
 		if (Input.isPressed("interact")) {
-			writeln("Hi!");
+			writeln(target.contains(Input.mousePos) ? "colliding" : "aw man");
 		}
 	}
 }
@@ -21,6 +24,7 @@ void main() {
 	auto root = new Node;
 	
 	auto big = new SpinningSprite2D("game/assets/fern.png");
+	auto bigCol = new RectCollider(Vector2(1280,960));
 	big.pos = Vector2(400,300);
 	big.scale = Vector2(0.1,0.1);
 
@@ -30,8 +34,9 @@ void main() {
 
 	Input.addAction("interact", Key.KEY_E, Key.KEY_SPACE, Mouse.MOUSE_BUTTON_LEFT);
 
-	auto inputDetector = new InputDetector;
+	auto inputDetector = new InputDetector(bigCol);
 
+	big.adopt(bigCol);
 	big.adopt(small);
 	root.adopt(big);
 
