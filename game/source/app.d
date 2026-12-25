@@ -1,53 +1,44 @@
 import std.stdio;
+import raylib : Colors, Color; // TODO: Remove raylib references in game code
 import unde;
-
-import raylib : Color; // TODO: Remove the stuff that uses this and replace it with unde stuff
 
 // Testing / a template, so delete this and make your own
 // but keep the root node and run() :D
 
-class InputDetector : Node {
-	private Collider target;
-	this(Collider target) { this.target = target; }
+/// temp for testing
+class Ball : Body2D {
+	this(Vector2 pos, float radius, Color color) {
+		this.pos = pos;
+		adopt(new CircleCollider(radius));
+		adopt(new ColorCircle(radius, color));
+	}
 
 	override void tick(float delta) {
-		if (Input.isPressed("interact")) {
-			writeln(target.contains(Input.mousePos) ? "colliding" : "aw man");
-		}
+		velocity.x = 0;
+		if (Input.isDown(Key.KEY_A)) velocity.x = -400;
+		if (Input.isDown(Key.KEY_D)) velocity.x = 400;
+		if (Input.isDown(Key.KEY_SPACE) && onFloor) velocity.y = -600;
 	}
 }
 
-class SpinningColorRect : ColorRect {
-	this(Vector2 size, Color color) { super(size,color); }
-	override void tick(float delta) { rot += 45 * delta; }
-}
-
-class SpinningColorCircle : ColorCircle {
-	this(float radius, Color color) { super(radius,color); }
-	override void tick(float delta) { rot += 45 * delta; }
+/// temp for testing
+StaticBody2D wall(float x, float y, float w, float h) {
+	auto wall = new StaticBody2D;
+	wall.pos = Vector2(x,y);
+	wall.adopt(new RectCollider(Vector2(w,h)));
+	wall.adopt(new ColorRect(Vector2(w,h), Colors.GRAY));
+	return wall;
 }
 
 void main() {
+	GameConfig conf = {width:1280,height:720};
+
 	auto root = new Node;
-	
-	auto big = new SpinningColorCircle(128,Color(100,255,100));
-	auto bigCol = new RectCollider(Vector2(1280,960));
-	big.pos = Vector2(400,300);
-	big.scale = Vector2(0.1,0.1);
+	root.adopt(new Ball(Vector2(640,64), 32, Colors.BLUE));
+	root.adopt(wall(640, 710, 1280, 20));
+	root.adopt(wall(640, 10, 1280, 20));
+	root.adopt(wall(10, 360, 20, 720));
+	root.adopt(wall(1270, 360, 20, 720));
 
-	auto small = new SpinningColorRect(Vector2(512,512),Color(50,255,50));
-	small.pos = Vector2(1000,0);
-	small.scale = Vector2(0.5,0.5);
-
-	Input.addAction("interact", Key.KEY_E, Key.KEY_SPACE, Mouse.MOUSE_BUTTON_LEFT);
-
-	auto inputDetector = new InputDetector(bigCol);
-
-	big.adopt(bigCol);
-	big.adopt(small);
-	root.adopt(big);
-
-	root.adopt(inputDetector);
-
-	run(root);
+	run(root,conf);
 }
