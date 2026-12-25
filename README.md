@@ -25,9 +25,10 @@ Unde was made with minimal AI usage, but there was a small bit:
 
 ## Getting started
 
-1. Clone the repo
-2. Install raylib by running `dub run raylib-d:install`
-3. Run the game from the root of the project - `dub run --root=game`
+1. Clone the repo by running `git clone https://git.hackclub.app/ferntastic/unde.git`
+2. Change directory to the root of the repo - `cd unde`
+3. Install raylib by running `dub run raylib-d:install`
+4. Run the game from the root of the project - `dub run --root=game`
 
 ### Minimal template
 
