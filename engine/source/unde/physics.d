@@ -1,9 +1,10 @@
 module unde.physics;
 
-import raylib : Rectangle;
+import raylib : Rectangle, Vector2;
 import unde.nodes;
 import std.math : sqrt;
 import std.algorithm : clamp, min, max;
+import unde.collisions : rectCorners;
 
 private RectCollider rectColliderOf(Node node) {
     foreach (child; node.children)
@@ -47,27 +48,83 @@ void circleCollisionPhysics(Body2D b, CircleCollider c, Rectangle s) {
     if (normalY < -0.5) b.onFloor = true;
 }
 
-void rectCollisionPhysics(Body2D b, RectCollider c, Rectangle s) {
-    auto r = c.rect;
+// SAT
+private void project(Vector2[4] corners, Vector2 axis, out float minValue, out float maxValue) {
+    minValue = corners[0].x * axis.x + corners[0].y * axis.y;
+    maxValue = minValue;
 
-    float overlapX = min(r.x + r.width, s.x + s.width) - max(r.x, s.x);
-    float overlapY = min(r.y + r.height, s.y + s.height) - max(r.y, s.y);
+    foreach(point; corners) {
+        float value = point.x * axis.x + point.y * axis.y;
 
-    if (overlapX <= 0 || overlapY <= 0) return;
-
-    if (overlapX < overlapY) {
-        float dir = r.x + r.width / 2 < s.x + s.width / 2 ? -1 : 1;
-        b.pos.x += dir * overlapX;
-
-        if (b.velocity.x * dir < 0) b.velocity.x = 0; // we are heading *toward* the wall, so stop that
-    } else {
-        float dir = r.y + r.height / 2 < s.y + s.height / 2 ? -1 : 1;
-        b.pos.y += dir * overlapY;
-
-        if (b.velocity.y * dir < 0) b.velocity.y = 0; // we are heading *toward* the wall, so stop that
-
-        if (dir < 0) b.onFloor = true;
+        if (value < minValue) minValue = value;
+        if (value > maxValue) maxValue = value;
     }
+}
+
+private bool axisesOverlap(Vector2[4] a, Vector2[4] b, Vector2 axis, ref float minOverlap, ref Vector2 minAxis) {
+    float minA, maxA, minB, maxB;
+
+    project(a, axis, minA, maxA);
+    project(b, axis, minB, maxB);
+
+    if (maxA < minB || maxB < minA) return false;
+
+    float overlap = min(maxA - minB, maxB - minA);
+
+    if (overlap < minOverlap) {
+        minOverlap = overlap;
+        minAxis = axis;
+
+        if (maxA - minB < maxB - minA) {
+            minAxis.x = -minAxis.x;
+            minAxis.y = -minAxis.y;
+        }
+    }
+
+    return true;
+}
+
+void rectCollisionPhysics(Body2D b, RectCollider c, RectCollider s) {
+    auto cornersA = rectCorners(c);
+    auto cornersB = rectCorners(s);
+
+    float minOverlap = float.max;
+    Vector2 minAxis;
+
+    // Do SAT
+    foreach(rect; [cornersA, cornersB]) {
+        foreach (i; 0..2) {
+            auto current = rect[i];
+            auto next = rect[i+1];
+
+            float edgeX = next.x - current.x;
+            float edgeY = next.y - current.y;
+        
+            Vector2 axis = Vector2(-edgeY, edgeX);
+
+            float len = sqrt(axis.x * axis.x + axis.y * axis.y);
+            axis.x /= len; axis.y /= len;
+
+            if (!axisesOverlap(cornersA, cornersB, axis, minOverlap, minAxis)) return;
+        }
+    }
+
+    float axisLen = sqrt(minAxis.x * minAxis.x + minAxis.y * minAxis.y);
+    minAxis.x /= axisLen;
+    minAxis.y /= axisLen;
+
+    // Push
+    b.pos.x += minAxis.x * minOverlap;
+    b.pos.y += minAxis.y * minOverlap;
+
+    float speedIntoWall = b.velocity.x * minAxis.x + b.velocity.y * minAxis.y;
+
+    if (speedIntoWall < 0) { // we are heading *toward* the wall, so stop that part
+        b.velocity.x -= speedIntoWall * minAxis.x;
+        b.velocity.y -= speedIntoWall * minAxis.y;
+    }
+
+    if (minAxis.y < -0.5) b.onFloor = true;
 }
 
 void physicsStep(Node root, float delta, float gravity) {
@@ -94,7 +151,7 @@ void physicsStep(Node root, float delta, float gravity) {
         if (auto rect = rectColliderOf(body)) {
             foreach (staticBody; statics) {
                 if (auto s = rectColliderOf(staticBody))
-                    rectCollisionPhysics(body, rect, s.rect);
+                    rectCollisionPhysics(body, rect, s);
             }
         }
     }

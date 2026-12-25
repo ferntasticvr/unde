@@ -9,6 +9,7 @@ import unde;
 class Box : Body2D {
 	this(Vector2 pos, Vector2 size, Color color) {
 		this.pos = pos;
+        this.rot = 45;
 		adopt(new RectCollider(size));
 		adopt(new ColorRect(size, color));
 	}
