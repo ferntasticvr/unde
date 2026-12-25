@@ -6,7 +6,7 @@ import unde;
 
 class InputDetector : Node {
 	override void tick(float delta) {
-		if (Input.isPressed(Mouse.MOUSE_BUTTON_LEFT)) {
+		if (Input.isPressed("interact")) {
 			writeln("Hi!");
 		}
 	}
@@ -27,6 +27,8 @@ void main() {
 	auto small = new SpinningSprite2D("game/assets/fern.png");
 	small.pos = Vector2(2000,0);
 	small.scale = Vector2(0.5,0.5);
+
+	Input.addAction("interact", Key.KEY_E, Key.KEY_SPACE, Mouse.MOUSE_BUTTON_LEFT);
 
 	auto inputDetector = new InputDetector;
 
