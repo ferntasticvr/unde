@@ -16,7 +16,7 @@ void run(Node root, GameConfig c = GameConfig.init) {
         root.tickRecurse(GetFrameTime());
         
         BeginDrawing();
-        ClearBackground(Colors.BLACK);
+        ClearBackground(c.bgColor);
         root.renderRecurse();
         EndDrawing();
     }
