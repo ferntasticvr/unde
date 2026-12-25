@@ -18,6 +18,6 @@ bool overlaps(Collider a, Collider b) {
         bRect.rect
     );
 
-    if (aRect && bCircle) return CheckCollisionCircleRec(bCircle.pos, bCircle.radius, aRect.rect);
+    if (aRect && bCircle) return overlaps(b, a);
     return false;
 }
